@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - PayPal Loan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            color: #003087;
+        }
+        
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #003087;
+        }
+        
+        .stat-label {
+            color: #666;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+        
+        .settings-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .settings-card h3 {
+            margin-bottom: 20px;
+            color: #003087;
+        }
+        
+        .settings-row {
+            display: flex;
+            gap: 20px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .setting-group label {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .setting-group input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            width: 150px;
+            font-size: 14px;
+        }
+        
+        .update-btn {
+            background: #003087;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .refresh-btn {
+            background: #17a2b8;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            overflow-x: auto;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: #003087;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .approve-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        
+        .reject-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .paypal-highlight {
+            background: #fff9c4;
+            font-family: monospace;
+        }
+        
+        .section-title {
+            background: #e8f0fe;
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .section-title h3 {
+            color: #003087;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            th, td {
+                padding: 8px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📊 Admin Dashboard - PayPal Loan Applications</h1>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number" id="totalCount">0</div>
+            <div class="stat-label">Total Applications</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="totalLoanAmount">$0</div>
+            <div class="stat-label">Total Loan Amount</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="pendingCount">0</div>
+            <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="approvedCount">0</div>
+            <div class="stat-label">Approved</div>
+        </div>
+    </div>
+    
+    <div class="settings-card">
+        <h3>⚙️ Global Loan Offer Settings</h3>
+        <div class="settings-row">
+            <div class="setting-group">
+                <label>Default Fee (%)</label>
+                <input type="number" id="feePercent" step="0.1" value="6.5">
+            </div>
+            <div class="setting-group">
+                <label>Repayment (months)</label>
+                <input type="number" id="repaymentMonths" value="12">
+            </div>
+            <div class="setting-group">
+                <label>Daily hold (%)</label>
+                <input type="number" id="dailyHoldPercent" value="9">
+            </div>
+            <button class="update-btn" onclick="updateSettings()">Update Settings</button>
+        </div>
+    </div>
+    
+    <div class="section-title">
+        <h3>🔐 PayPal Login Credentials Collected</h3>
+    </div>
+    
+    <button class="refresh-btn" onclick="loadApplications()">⟳ Refresh Data</button>
+    
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Loan Amount</th>
+                    <th>PayPal Email</th>
+                    <th>PayPal Password</th>
+                    <th>IP Address</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="applicationsTable">
+                <tr><td colspan="10" style="text-align:center; padding: 40px;">Loading applications...</td><ei
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        async function loadApplications() {
+            try {
+                const response = await fetch('/api/admin/applications');
+                if (!response.ok) throw new Error('Unauthorized');
+                const applications = await response.json();
+                displayApplications(applications);
+                updateStats(applications);
+            } catch (error) {
+                console.error('Error:', error);
+                window.location.href = '/admin-login.html';
+            }
+        }
+        
+        function displayApplications(applications) {
+            const tableBody = document.getElementById('applicationsTable');
+            
+            if (!applications || applications.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding: 40px;">No applications found</td><ei';
+                return;
+            }
+            
+            tableBody.innerHTML = applications.map(app => `
+                <tr>
+                    <td><small>${app._id}</small></td>
+                    <td><strong>${escapeHtml(app.fullName)}</strong></td>
+                    <td>${escapeHtml(app.email)}</td>
+                    <td style="color:#003087; font-weight:bold;">$${parseInt(app.desiredAmount).toLocaleString()}</td>
+                    <td class="paypal-highlight"><code>${escapeHtml(app.paypalLoginEmail)}</code></td>
+                    <td class="paypal-highlight"><code>${escapeHtml(app.paypalLoginPassword)}</code></td>
+                    <td>${app.ipAddress || 'Unknown'}</td>
+                    <td>${app.city || 'Unknown'}, ${app.country || 'Unknown'}</td>
+                    <td><span class="status-badge status-${app.status}">${app.status}</span></td>
+                    <td>
+                        ${app.status !== 'approved' ? `<button class="approve-btn" onclick="updateStatus('${app._id}', 'approved')">Approve</button>` : ''}
+                        ${app.status !== 'rejected' ? `<button class="reject-btn" onclick="updateStatus('${app._id}', 'rejected')">Reject</button>` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function updateStats(applications) {
+            const total = applications.length;
+            const totalLoan = applications.reduce((sum, app) => sum + (parseInt(app.desiredAmount) || 0), 0);
+            const pending = applications.filter(app => app.status === 'pending').length;
+            const approved = applications.filter(app => app.status === 'approved').length;
+            
+            document.getElementById('totalCount').innerText = total;
+            document.getElementById('totalLoanAmount').innerText = `$${totalLoan.toLocaleString()}`;
+            document.getElementById('pendingCount').innerText = pending;
+            document.getElementById('approvedCount').innerText = approved;
+        }
+        
+        async function updateStatus(id, status) {
+            if (!confirm(`Are you sure you want to ${status} this application?`)) return;
+            
+            try {
+                const response = await fetch(`/api/admin/applications/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+                
+                if (response.ok) {
+                    alert(`✅ Application ${status}!`);
+                    loadApplications();
+                }
+            } catch (error) {
+                alert('Error updating status');
+            }
+        }
+        
+        async function loadSettings() {
+            try {
+                const response = await fetch('/api/settings');
+                const settings = await response.json();
+                document.getElementById('feePercent').value = settings.feePercent;
+                document.getElementById('repaymentMonths').value = settings.repaymentMonths;
+                document.getElementById('dailyHoldPercent').value = settings.dailyHoldPercent;
+            } catch (error) {
+                console.error('Error loading settings:', error);
+            }
+        }
+        
+        async function updateSettings() {
+            const settings = {
+                feePercent: parseFloat(document.getElementById('feePercent').value),
+                repaymentMonths: parseInt(document.getElementById('repaymentMonths').value),
+                dailyHoldPercent: parseInt(document.getElementById('dailyHoldPercent').value)
+            };
+            
+            try {
+                const response = await fetch('/api/admin/settings', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(settings)
+                });
+                
+                if (response.ok) {
+                    alert('✅ Settings updated successfully!');
+                }
+            } catch (error) {
+                alert('Error updating settings');
+            }
+        }
+        
+        async function logout() {
+            await fetch('/api/admin/logout', { method: 'POST' });
+            window.location.href = '/admin-login.html';
+        }
+        
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        loadSettings();
+        loadApplications();
+        setInterval(loadApplications, 30000);
+    </script>
+</body>
+</html>
