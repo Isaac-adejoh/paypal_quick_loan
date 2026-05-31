@@ -55,6 +55,11 @@
             font-size: 16px;
         }
         
+        .form-group input:focus {
+            outline: none;
+            border-color: #003087;
+        }
+        
         .login-btn {
             width: 100%;
             background: #003087;
@@ -78,6 +83,24 @@
             margin-top: 15px;
             font-size: 14px;
         }
+        
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .back-link a {
+            color: #003087;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        
+        .info-text {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #666;
+        }
     </style>
 </head>
 <body>
@@ -86,15 +109,21 @@
         <form id="loginForm">
             <div class="form-group">
                 <label>Username</label>
-                <input type="text" id="username" value="admin" required>
+                <input type="text" id="username" placeholder="Enter your username" required autofocus>
             </div>
             <div class="form-group">
                 <label>Password</label>
-                <input type="password" id="password" value="admin123" required>
+                <input type="password" id="password" placeholder="Enter your password" required>
             </div>
             <button type="submit" class="login-btn">Login to Dashboard</button>
             <div id="errorMsg" class="error-message"></div>
         </form>
+        <div class="back-link">
+            <a href="/">← Back to Loan Application</a>
+        </div>
+        <div class="info-text">
+            Contact administrator if you forgot your password
+        </div>
     </div>
 
     <script>
@@ -106,7 +135,15 @@
             const errorMsg = document.getElementById('errorMsg');
             const loginBtn = document.querySelector('.login-btn');
             
+            // Clear previous error
             errorMsg.textContent = '';
+            
+            // Validate inputs
+            if (!username || !password) {
+                errorMsg.textContent = 'Please enter both username and password';
+                return;
+            }
+            
             loginBtn.textContent = 'Logging in...';
             loginBtn.disabled = true;
             
@@ -127,9 +164,11 @@
                     errorMsg.textContent = 'Invalid username or password';
                     loginBtn.textContent = 'Login to Dashboard';
                     loginBtn.disabled = false;
+                    // Clear password field for security
+                    document.getElementById('password').value = '';
                 }
             } catch (error) {
-                errorMsg.textContent = 'Connection error. Make sure server is running.';
+                errorMsg.textContent = 'Connection error. Please try again.';
                 loginBtn.textContent = 'Login to Dashboard';
                 loginBtn.disabled = false;
             }
